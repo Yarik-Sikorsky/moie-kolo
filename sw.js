@@ -1,7 +1,7 @@
 /* Service worker: робить застосунок доступним без інтернету.
    Стратегія «спершу мережа»: коли інтернет є — завжди береться свіжа версія
    (тому зміни з GitHub видно одразу), коли немає — відкривається збережена копія. */
-const CACHE = 'moie-kolo-v3';
+const CACHE = 'moie-kolo-v4';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
@@ -21,8 +21,10 @@ self.addEventListener('fetch', e => {
   const sameOrigin = url.origin === location.origin;
   const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (!sameOrigin && !isFont) return;
+  // cache:'no-cache' — щоразу питаємо GitHub, чи файл змінився (без 10-хвилинної затримки)
+  const req = sameOrigin ? new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : e.request;
   e.respondWith(
-    fetch(e.request)
+    fetch(req)
       .then(res => {
         if (res.ok || res.type === 'opaque') {
           const copy = res.clone();

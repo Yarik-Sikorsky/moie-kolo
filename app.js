@@ -809,5 +809,10 @@ applyTheme();applyAB();
 if(S.onboarded)showMain();else startOb();
 
 if(!S.consent)showConsent();track('app-open');
-if(HOSTED&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(HOSTED&&'serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  /* Оновлення: при кожному поверненні в застосунок перевіряємо, чи є нова версія; якщо є — перезавантажуємось один раз */
+  const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded){reloaded=true;location.reload()}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})})}
 }
