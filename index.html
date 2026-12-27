@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Моє коло</title>
+<meta name="theme-color" content="#0b1014">
+<meta name="description" content="Моє коло — якісні стосунки з невеликою групою людей">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Моє коло">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+
+<div class="app" id="app" data-view="ob">
+
+<!-- ===== Знайомство ===== -->
+<section class="scr ob" id="ob"></section>
+
+<!-- ===== Головна ===== -->
+<section class="scr" id="main">
+  <header class="bar"><div class="hi"><small>Привіт,</small><b id="meName"></b></div>
+    <button class="abbtn" id="abBtn" aria-label="Порівняння версій">A/B</button>
+    <button class="fbtop" data-fbopen>Відгук</button>
+    <button class="ib" id="namesBtn" aria-pressed="false" aria-label="Показати імена" title="Імена"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10.5" r="2"/><path d="M5.8 15.5c.6-1.3 1.6-2 2.7-2s2.1.7 2.7 2M14 10h4.5M14 14h3"/></svg></button>
+    <button class="ib" id="themeBtn" aria-label="Світла / темна тема" title="Тема"></button>
+    <button class="ib" id="menuBtn" aria-label="Меню">⋯</button></header>
+  <div class="menu" id="menu"><button data-m="sum">Підсумок тижня</button><button data-m="fb">Залишити відгук</button><button data-m="survey">Підсумкове опитування</button><button data-m="auto">Розставити автоматично</button><button data-m="export">Зберегти копію</button><button data-m="import">Відновити з копії</button><button data-m="ob">Пройти знайомство знову</button><button data-m="dash" id="menuDash" hidden>Аналітика тесту</button></div>
+  <button class="wk" id="wk" hidden></button>
+  <div class="mapwrap"><button class="addtop" id="fab" aria-label="Додати людину">+</button><div class="stage" id="stage"></div></div>
+  <div class="legend"><span><i style="background:var(--ok)"></i>Міцний</span><span><i style="background:var(--mid)"></i>Слабшає</span><span><i style="background:var(--bad)"></i>Під загрозою</span></div>
+  <div class="sw" id="styleSw" role="radiogroup" aria-label="Вигляд зв'язків"></div>
+  <div class="dropout" id="dropout" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="12" r="7" stroke-dasharray="3 3"/><path d="M14 12h8M19 9l3 3-3 3"/></svg><span>Прибрати з кола</span></div>
+  <div class="sheet" id="sheet"><button class="handle" id="handle"><i></i><span><span id="shT"></span><em id="shE"></em></span></button><ul class="att" id="att"></ul></div>
+</section>
+
+<!-- ===== Профіль ===== -->
+<div class="abp" id="abp"><h4>Порівняння версій</h4><p>Режим розробки: перемикай і дивись на мапу. Потім скажи, яку версію залишити.</p><div id="abRows"></div></div>
+<section class="prof" id="dash" aria-label="Аналітика тесту"></section>
+<div class="consent" id="consent"><div class="cwrap"><div class="appname" style="margin:0 0 6px">Моє коло</div><p class="ctag">Тестовий тиждень</p>
+<ul class="clist2"><li><b>Що робити.</b> Додай своїх людей у три кола і тиждень відмічай зустрічі, дзвінки й повідомлення з ними.</li>
+<li><b>Приватність.</b> Твої кола, імена й нотатки зберігаються у твоєму обліковому записі Claude, і бачиш їх лише ти.</li>
+<li><b>Статистика.</b> Щоб покращити продукт, застосунок збирає анонімну статистику: які функції ти використовуєш, куди натискаєш, скільки часу на якому екрані. Без імен і нотаток. Її бачить автор тесту.</li>
+<li><b>Відгук.</b> Кнопка «Відгук» угорі — пиши будь-що, щойно щось незручно чи сподобалось. Наприкінці тижня буде 4 короткі питання.</li></ul>
+<button class="cta" id="consentGo">Почати</button></div></div>
+<section class="prof" id="prof" aria-label="Профіль людини"></section>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastB" hidden>Скасувати</button></div>
+<div class="rsheet" id="rsheet"></div>
+<input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="restore" accept="application/json,.json" hidden>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
