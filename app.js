@@ -380,6 +380,9 @@ function renderP(){
     <div class="kbtn"><button class="ghost" id="pQuiz">${Object.keys(p.facts||{}).length?'Доповнити · 3 питання':'Розповісти · 3 питання'}</button><button class="ghost" id="pIdeas">Ідеї для розмови й подарунку</button></div>
     <div class="ideas" id="pIdeaBox"></div>
     <h3>Контакти</h3><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><label class="pf"><span>Телефон</span><input id="pPhone" type="tel" inputmode="tel" placeholder="+380…" value="${esc(p.phone||'')}"></label><label class="pf"><span>Telegram</span><input id="pTg" placeholder="@нік" value="${esc(p.tg||'')}"></label></div>
+    ${p.cname?`<p class="hint cl">Контакт у телефоні: <b>${esc(p.cname)}</b></p>`:''}
+    ${CAN_PICK?`<button class="ghost wide" id="pPick">${p.cname?'Змінити контакт з телефона':'Вибрати з контактів телефона'}</button>`:''}
+    <p class="hint cl">Без ніка Telegram відкриється за номером</p>
     <h3>Що важливо пам'ятати</h3><label class="pf"><textarea id="pNotes" placeholder="Інтереси, дати, про що запитати наступного разу">${esc(p.notes)}</textarea></label>
     <h3>Історія · ${p.ix.length}</h3><ul class="hist">${ix.length?ix.map(i=>`<li><div><b>${esc(TYPES[i.t]?.l||i.t)}</b>${i.n?`<p>${esc(i.n)}</p>`:''}</div><time>${fmt(i.d)}</time></li>`).join(''):'<li class="empty" style="display:block">Поки порожньо</li>'}</ul>
     <button class="del" id="pDel">${delArm?'Натисни ще раз, щоб видалити':'Прибрати з кола'}</button></div>`;
@@ -387,7 +390,8 @@ function renderP(){
   $('pBack').onclick=closeP;$('pPh').onclick=()=>document.getElementById('file').click();
   $('pName').oninput=e=>{p.name=e.target.value;save()};
   $('pRole').oninput=e=>{p.role=e.target.value;save()};
-  $('pPhone').oninput=e=>{p.phone=e.target.value;save()};$('pTg').oninput=e=>{p.tg=e.target.value;save()};
+  $('pPhone').oninput=e=>{p.phone=e.target.value;if(p.cname){delete p.cname}save()};
+  if($('pPick'))$('pPick').onclick=()=>pickContact(p,()=>{renderP();openPReturn()});$('pTg').oninput=e=>{p.tg=e.target.value;save()};
   prof.querySelectorAll('.cact [data-c]').forEach(b=>b.onclick=()=>openContact(p,b.dataset.c));
   $('pQuiz').onclick=()=>openQuiz(p);$('pIdeas').onclick=()=>showIdeas(p,$('pIdeaBox'));
   prof.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>openQuiz(p,null,[b.dataset.fk]));
@@ -611,7 +615,7 @@ const IC={msg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 Object.assign(SCRN,{week:'Людина тижня',contact:'Зв\'язатися',quiz:'Питання про людину',summary:'Підсумок тижня'});
 Object.assign(FEAT,{'week-open':'Відкрили «Людину тижня»','week-swap':'Обрали іншу людину тижня','contact-open:msg':'Кнопка «Написати»','contact-open:call':'Кнопка «Подзвонити»',
   'contact:tg':'Зв\'язок через Telegram','contact:viber':'Зв\'язок через Viber','contact:wa':'Зв\'язок через WhatsApp','contact:sms':'Зв\'язок через SMS','contact:tel':'Дзвінок з телефону','contact:viber-call':'Дзвінок у Viber','contact:other':'«Вже зв\'язався іншим способом»',
-  'contact-save':'Збережено контакт','quiz-start':'Почали питання про людину','quiz-answer':'Відповідь про людину','quiz-skip':'«Не знаю» в питаннях','quiz-done':'Завершили питання про людину',
+  'contact-save':'Збережено контакт','contact-pick':'Вибрано з контактів телефона','quiz-start':'Почали питання про людину','quiz-answer':'Відповідь про людину','quiz-skip':'«Не знаю» в питаннях','quiz-done':'Завершили питання про людину',
   'ideas:ai':'Ідеї від Claude','ideas:rule':'Ідеї без Claude','summary:auto':'Підсумок тижня (сам)','summary:menu':'Підсумок тижня (з меню)','week-done':'Людина тижня: все зроблено'});
 
 /* ---- Людина тижня: одна людина на тиждень, кому найбільше бракує уваги ---- */
@@ -659,6 +663,7 @@ function openContact(p,t,back){rsh.dataset.kind='contact';track('contact-open:'+
   const draw=()=>{const o=contactWays(p,t),need=!o.length||edit;
     rsh.innerHTML=`<div class="rsb" data-x></div><div class="rsc"><span class="rav">${avH(p)}</span><b>${esc(p.name)}</b>
       ${need?`<p>${o.length?'Зміни контакти':'Додай контакт — далі все в один дотик'}</p>
+        ${CAN_PICK?'<button class="ghost wide" data-pick>Вибрати з контактів телефона</button>':''}
         <label class="pf"><span>Телефон</span><input id="cPh" type="tel" inputmode="tel" placeholder="+380…" value="${esc(p.phone||'')}"></label>
         ${t==='msg'?`<label class="pf"><span>Telegram</span><input id="cTg" placeholder="@нік" value="${esc(p.tg||'')}"></label>`:''}
         <button class="cta" id="cSave">Зберегти</button>`
@@ -669,10 +674,22 @@ function openContact(p,t,back){rsh.dataset.kind='contact';track('contact-open:'+
   rsh.onclick=e=>{const a=e.target.closest('[data-via]');if(a){contactDone(p,t,a.dataset.via,true);return}
     if(e.target.closest('[data-other]')){contactDone(p,t,'other',false);return}
     if(e.target.closest('[data-edit]')){edit=true;draw();return}
+    if(e.target.closest('[data-pick]')){pickContact(p,()=>openContact(p,t,back));return}
     if(e.target.closest('#cSave')){const ph=rsh.querySelector('#cPh').value.trim(),tg=rsh.querySelector('#cTg')?.value.trim();
       if(!phN(ph)&&!tgN(tg??p.tg)){toast('Впиши телефон або нік у Telegram');return}
       p.phone=ph;if(tg!==undefined)p.tg=tg;save();track('contact-save');edit=false;draw();return}
     if(e.target.closest('[data-x]')){if(back)back();else rsh.classList.remove('on')}}}
+/* ---- Зв'язок з контактом телефонної книги (Contact Picker: Android Chrome) ---- */
+const CAN_PICK='contacts' in navigator&&'ContactsManager' in window;
+function openPReturn(){if(rsh.dataset.kind==='pick')rsh.classList.remove('on')}
+async function pickContact(p,done){let r=null;
+  try{r=(await navigator.contacts.select(['name','tel'],{multiple:false}))?.[0]}catch(e){toast('Не вдалося відкрити контакти');return}
+  if(!r)return;const tels=[...new Set((r.tel||[]).map(x=>String(x).trim()).filter(Boolean))];
+  if(!tels.length){toast('У цьому контакті немає номера');return}
+  const apply=tel=>{p.phone=tel;p.cname=(r.name||[])[0]||'';save();track('contact-pick');toast(`Пов'язано з контактом${p.cname?' «'+p.cname+'»':''}`);done()};
+  if(tels.length===1){apply(tels[0]);return}
+  rsh.dataset.kind='pick';rsh.innerHTML=`<div class="rsb" data-x></div><div class="rsc"><b>${esc((r.name||[])[0]||'Контакт')}</b><p>Який номер?</p><div class="ways">${tels.map((t,i)=>`<button data-tel="${i}">${esc(t)}</button>`).join('')}</div><button class="link" data-x>Скасувати</button></div>`;
+  rsh.classList.add('on');rsh.onclick=e=>{const b=e.target.closest('[data-tel]');if(b){rsh.classList.remove('on');apply(tels[+b.dataset.tel]);return}if(e.target.closest('[data-x]'))rsh.classList.remove('on')}}
 let pendingToast=null;
 function contactDone(p,t,via,away){const it={t,d:today(),n:'',via};p.ix.push(it);p.via=p.via||{};if(via!=='other')p.via[t]=via;
   const w=ensureWeek();if(w.id===p.id){w.contact=true;if(w.quiz)track('week-done')}

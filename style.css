@@ -287,3 +287,5 @@ details.more summary{min-height:48px;display:flex;align-items:center;font-weight
 .toast.on{transform:none}
 .toast button{margin-left:auto;border:0;background:none;color:inherit;text-decoration:underline;font-weight:800;min-height:36px;white-space:nowrap}
 [hidden]{display:none!important}
+.ghost.wide{width:100%;margin:2px 0 6px}.hint.cl{text-align:left;margin:2px 0 6px}
+.ways button{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);font-weight:800;color:var(--ink);font-size:16px}
