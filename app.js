@@ -32,8 +32,8 @@ const HOSTED=typeof claude==='undefined'||!claude.use;
 if(HOSTED)document.documentElement.classList.add('hosted');
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(S&&!['syn','thread','bat'].includes(S.style))S.style='syn';
-if(!S||!Array.isArray(S.people))S={me:'',onboarded:false,names:false,style:'syn',people:[]};
+if(S&&!['syn','thread','bat'].includes(S.style))S.style='bat';
+if(!S||!Array.isArray(S.people))S={me:'',onboarded:false,names:true,style:'bat',people:[]};
 if(HOSTED&&!S.consent)S.consent=Date.now();
 const save=()=>{S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof queueRemote==='function')queueRemote()};
 const demoSel=()=>({0:[0,1,2,3],1:[4,5,6,7,8,9],2:[10,11]});
@@ -91,9 +91,9 @@ function applyAB(){S.ab=S.ab||{};AB.forEach(f=>{if(!f.opts.some(o=>o.v===S.ab[f.
 function renderAB(){document.getElementById('abRows').innerHTML=AB.length?AB.map(f=>`<div class="abr"><b>${esc(f.l)}</b><div class="opts">${f.opts.map(o=>`<button data-abk="${f.k}" data-abv="${o.v}" class="${S.ab[f.k]===o.v?'on':''}">${esc(o.l)}<small>${esc(o.d)}</small></button>`).join('')}</div></div>`).join(''):'<p class="empty">Зараз нічого не порівнюємо.</p>'}
 /* ---------- Мапа кіл (спільна для знайомства і головної) ---------- */
 const STYLES=[
+  {k:'bat',l:'Заряд',i:'<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4"/><path d="M6 10v4M9 10v4"/>'},
   {k:'syn',l:'Синапси',i:'<circle cx="5" cy="12" r="3"/><circle cx="19" cy="12" r="3"/><path d="M8 12h8"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'},
-  {k:'thread',l:'Нитка',i:'<path d="M3 12c3-5 6 5 9 0s6 5 9 0"/><path d="M3 12c3 5 6-5 9 0s6-5 9 0"/>'},
-  {k:'bat',l:'Заряд',i:'<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4"/><path d="M6 10v4M9 10v4"/>'}];
+  {k:'thread',l:'Нитка',i:'<path d="M3 12c3-5 6 5 9 0s6 5 9 0"/><path d="M3 12c3 5 6-5 9 0s6-5 9 0"/>'}];
 /* Нитка: малюємо вздовж осі X, потім повертаємо до людини */
 function threadSVG(dx,dy,st){
   const L=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI,a=62,b=L-56;let d='';
@@ -124,7 +124,7 @@ function placeRing(l,ri,fixedId){
   relax(ang,sepFor(ri),fixedId);return ang;
 }
 function mapHTML(list,o={}){
-  const sty=S.style||'syn',pos={};
+  const sty=S.style||'bat',pos={};
   RINGS.forEach((R,ri)=>{const l=list.filter(p=>p.ring===ri),ang=placeRing(l,ri);l.forEach(p=>{if(!o.pre)lastAng[p.id]=ang[p.id];const a=ang[p.id]*Math.PI/180;pos[p.id]={x:500+R.r*Math.cos(a),y:500+R.r*Math.sin(a)}})});
   let s='';
   [2,1,0].forEach(ri=>{s+=`<circle class="zone ${o.hot===ri?'hot':''}" data-r="${ri}" cx="500" cy="500" r="${RINGS[ri].r+62}"/>`});
@@ -208,10 +208,10 @@ function renderOb2(dir,dx){dir=dir||0;dx=dx||0;
     const ex=[[0,'Андрій'],[6,'Ірина'],[3,'Тарас']].map(([i])=>({...contact(i),ring:1}));
     obShow(dir,`${top}<div class="obbody"><div class="appname">Живі зв'язки</div>
       <div class="obtext under"><p class="lead">Кожна зустріч, дзвінок чи спільна справа посилює зв'язок. Без уваги він поступово слабшає&nbsp;— як м'яз без тренувань.</p></div>
-      <div class="herowrap"><div class="hero2 sm"><div class="stage" data-style="${S.style||'syn'}">${mapHTML(ex,{inert:true,names:true,pre:'v'})}</div></div></div>
+      <div class="herowrap"><div class="hero2 sm"><div class="stage" data-style="${S.style||'bat'}">${mapHTML(ex,{inert:true,names:true,pre:'v'})}</div></div></div>
       <div class="legend1"><span><i style="background:var(--ok)"></i>Міцний</span><span><i style="background:var(--mid)"></i>Слабшає</span><span><i style="background:var(--bad)"></i>Під&nbsp;загрозою</span></div>
       <div class="pick"><b>Обери, як показувати зв'язки</b>
-      <div class="pickg" id="obSw">${STYLES.map(t=>`<button class="${t.k===(S.style||'syn')?'on':''}" data-sty="${t.k}" aria-pressed="${t.k===(S.style||'syn')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t.i}</svg>${t.l}</button>`).join('')}</div></div></div>
+      <div class="pickg" id="obSw">${STYLES.map(t=>`<button class="${t.k===(S.style||'bat')?'on':''}" data-sty="${t.k}" aria-pressed="${t.k===(S.style||'bat')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t.i}</svg>${t.l}</button>`).join('')}</div></div></div>
     <div class="obfoot"><button class="cta" id="obNext">Далі</button></div>`,dx);
     ob.querySelector('#obSw').onclick=e=>{const b=e.target.closest('[data-sty]');if(!b)return;S.style=b.dataset.sty;save();track('ob-style:'+S.style);renderOb2()};
     const n1=ob.querySelector('#obNext');if(n1)n1.onclick=()=>{tab=0;goStep(2)};
@@ -264,11 +264,10 @@ function showMain(){app.dataset.view='main';ob.innerHTML='';renderMain();
   if(S.consent&&S.sumDue&&!showMain.asked){showMain.asked=true;const k=S.sumDue;delete S.sumDue;save();setTimeout(()=>openSummary(k,'auto'),800)}
   else if(!HOSTED&&S.consent&&testDay()>=7&&!S.survey&&!showMain.asked){showMain.asked=true;setTimeout(openSurvey,800)}}
 function renderMain(pop){
-  const tdd=testDay();document.querySelector('.bar .hi small').textContent=!HOSTED&&tdd<=7?`День ${tdd} з 7`:'';document.getElementById('meName').innerHTML=S.me?`<span class="hiw">Привіт, </span>${esc(S.me)}`:'Привіт!';
-  const nb=document.getElementById('namesBtn');nb.classList.toggle('on',!!S.names);nb.setAttribute('aria-pressed',!!S.names);
-  stage.dataset.style=S.style||'syn';
-  document.getElementById('styleSw').innerHTML=STYLES.map(t=>`<button role="radio" aria-checked="${t.k===(S.style||'syn')}" class="${t.k===(S.style||'syn')?'on':''}" data-sty="${t.k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t.i}</svg>${t.l}</button>`).join('');
-  stage.innerHTML=mapHTML(S.people,{labels:true,names:S.names,pop});
+  const tdd=testDay();document.querySelector('.bar .hi small').textContent=!HOSTED&&tdd<=7?`День ${tdd} з 7`:'';document.getElementById('meName').textContent='Моє коло';
+  stage.dataset.style=S.style||'bat';
+  document.getElementById('styleSw').innerHTML=STYLES.map(t=>`<button role="radio" aria-checked="${t.k===(S.style||'bat')}" class="${t.k===(S.style||'bat')?'on':''}" data-sty="${t.k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t.i}</svg>${t.l}</button>`).join('');
+  stage.innerHTML=mapHTML(S.people,{labels:true,names:true,pop});
   const l=S.people.map(p=>({p,v:strength(p)})).filter(o=>o.v<60).sort((a,b)=>a.v-b.v);
   document.getElementById('shT').textContent='Потребують уваги';
   document.getElementById('shE').textContent=l.length?ppl(l.length):'усі в ритмі';
@@ -282,7 +281,6 @@ document.getElementById('abBtn').onclick=e=>{e.stopPropagation();renderAB();abp.
 abp.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-abk]');if(!b)return;S.ab[b.dataset.abk]=b.dataset.abv;const f=AB.find(x=>x.k===b.dataset.abk);if(f&&f.theme&&S.theme!==f.theme){S.theme=f.theme;applyTheme()}save();applyAB();renderAB();if(app.dataset.view==='main')renderMain();else{step=0;renderOb()}};
 document.addEventListener('click',e=>{if(!abp.contains(e.target))abp.classList.remove('on')});
 document.getElementById('styleSw').onclick=e=>{const b=e.target.closest('[data-sty]');if(!b)return;S.style=b.dataset.sty;save();track('style:'+S.style);renderMain()};
-document.getElementById('namesBtn').onclick=()=>{S.names=!S.names;save();track('names:'+(S.names?'on':'off'));renderMain()};
 const menu=document.getElementById('menu');
 document.getElementById('menuBtn').onclick=e=>{e.stopPropagation();abp.classList.remove('on');menu.classList.toggle('on')};
 document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.classList.remove('on')});
@@ -445,7 +443,7 @@ function tsave(){if(HOSTED)return;try{localStorage.setItem(TKEY,JSON.stringify(T
 function track(name,n){const d=tday();d.ev[name]=(d.ev[name]||0)+(n===undefined?1:n);telDirty.add(d.date);tsave()}
 function snapState(){const ps=S.people||[],v=ps.map(strength);
   return{onboarded:!!S.onboarded,rings:[0,1,2].map(r=>ps.filter(p=>p.ring===r).length),strong:v.filter(x=>x>=60).length,mid:v.filter(x=>x>=25&&x<60).length,weak:v.filter(x=>x<25).length,
-    ix:ps.reduce((s,p)=>s+p.ix.length,0),style:S.style||'syn',theme:S.theme||'dark',names:!!S.names,manual:ps.filter(p=>typeof p.ang==='number').length,photos:ps.filter(p=>p.photo).length}}
+    ix:ps.reduce((s,p)=>s+p.ix.length,0),style:S.style||'bat',theme:S.theme||'dark',names:!!S.names,manual:ps.filter(p=>typeof p.ang==='number').length,photos:ps.filter(p=>p.photo).length}}
 function curScreen(){
   const cs=document.getElementById('consent');if(cs&&cs.classList.contains('on'))return 'consent';
   if(rsh.classList.contains('on'))return rsh.dataset.kind||'sheet';

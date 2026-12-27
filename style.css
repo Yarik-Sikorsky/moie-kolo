@@ -258,7 +258,7 @@ details.more summary{min-height:48px;display:flex;align-items:center;font-weight
 .wk{display:flex;align-items:center;gap:10px;margin:4px 14px 0;width:calc(100% - 28px);min-height:56px;padding:7px 12px 7px 8px;border-radius:18px;border:1px solid var(--line);background:var(--bg2);text-align:left}
 .wk .av{width:40px;height:40px}.wk>span{flex:1;min-width:0;display:grid}.wk small{color:var(--mute);font-size:12px;white-space:nowrap}.wk b{font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--mid);text-align:right;max-width:52%;flex:none}.wk em.ok{color:var(--ok)}
-.wk~.mapwrap .addtop{top:2px}
+.wk~.mapwrap .addtop{top:16px}
 .cact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
 .cact button{min-height:52px;border-radius:16px;border:0;background:var(--ok);color:#06261a;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
 .cact button+button{background:color-mix(in srgb,var(--ok) 16%,var(--bg2));color:var(--ink)}.cact svg{width:20px;height:20px}
